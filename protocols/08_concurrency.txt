@@ -1,0 +1,50 @@
+NOTICE:  database "uav_conc" does not exist, skipping
+=== Сценарій 1: два планувальники бронюють той самий БпЛА на перетинний час ===
+             step             |      t      
+------------------------------+-------------
+ A: INSERT REC-02 07:00-09:00 | 00:37:48.59
+(1 row)
+
+                   step                    |     t      
+-------------------------------------------+------------
+ B: INSERT REC-02 08:00-10:00 (чекає на A) | 00:37:49.6
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+   step    |     t      
+-----------+------------
+ A: COMMIT | 00:37:52.6
+(1 row)
+
+ERROR:  conflicting key value violates exclusion constraint "ex_mission_uav_overlap"
+DETAIL:  Key (uav_id, tstzrange(planned_start, planned_end))=(2, ["2026-12-20 08:00:00+00","2026-12-20 10:00:00+00")) conflicts with existing key (uav_id, tstzrange(planned_start, planned_end))=(2, ["2026-12-20 07:00:00+00","2026-12-20 09:00:00+00")).
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+
+=== Сценарій 2: заземлення БпЛА під час затвердження завдання (FOR SHARE у тригері) ===
+                    step                     |      t      
+---------------------------------------------+-------------
+ A: UPDATE uavs SET status=grounded (FPV-04) | 00:37:52.63
+(1 row)
+
+                       step                        |      t      
+---------------------------------------------------+-------------
+ B: INSERT завдання для FPV-04 — тригер чекає на A | 00:37:53.64
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+   step    |      t      
+-----------+-------------
+ A: COMMIT | 00:37:56.64
+(1 row)
+
+ERROR:  БпЛА FPV-04 у стані grounded, планування неможливе
+CONTEXT:  PL/pgSQL function fn_mission_validate() line 45 at RAISE
+ERROR:  current transaction is aborted, commands ignored until end of transaction block

@@ -1,0 +1,95 @@
+{
+ "E1_before": {
+  "plan": "                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Seq Scan on missions  (cost=0.00..2833.00 rows=388 width=19) (actual time=3.528..5.971 rows=400 loops=1)\n   Filter: ((planned_start >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (planned_start < '2025-06-02 00:00:00+00'::timestamp with time zone))\n   Rows Removed by Filter: 99600\n   Buffers: shared hit=1333\n Planning:\n   Buffers: shared hit=158\n Planning Time: 0.246 ms\n Execution Time: 5.999 ms\n(8 rows)\n\n",
+  "times": [
+   6.773,
+   6.591,
+   6.327,
+   6.253,
+   6.227,
+   5.999
+  ],
+  "median": 6.253,
+  "first": 6.773
+ },
+ "E2_before": {
+  "plan": "                                                      QUERY PLAN                                                      \n----------------------------------------------------------------------------------------------------------------------\n Limit  (cost=2595.60..2595.62 rows=10 width=26) (actual time=6.308..6.310 rows=10 loops=1)\n   Buffers: shared hit=1336\n   ->  Sort  (cost=2595.60..2597.06 rows=583 width=26) (actual time=6.306..6.307 rows=10 loops=1)\n         Sort Key: planned_start DESC\n         Sort Method: top-N heapsort  Memory: 26kB\n         Buffers: shared hit=1336\n         ->  Seq Scan on missions  (cost=0.00..2583.00 rows=583 width=26) (actual time=0.009..6.194 rows=500 loops=1)\n               Filter: (operator_id = 77)\n               Rows Removed by Filter: 99500\n               Buffers: shared hit=1333\n Planning:\n   Buffers: shared hit=196\n Planning Time: 0.385 ms\n Execution Time: 6.324 ms\n(14 rows)\n\n",
+  "times": [
+   5.503,
+   5.543,
+   5.388,
+   5.697,
+   6.086,
+   6.324
+  ],
+  "median": 5.697,
+  "first": 5.503
+ },
+ "E3_before": {
+  "plan": "                                                       QUERY PLAN                                                        \n-------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=2608.01..2608.06 rows=20 width=26) (actual time=11.887..11.890 rows=20 loops=1)\n   Buffers: shared hit=1336\n   ->  Sort  (cost=2608.01..2610.36 rows=940 width=26) (actual time=11.876..11.877 rows=20 loops=1)\n         Sort Key: planned_start\n         Sort Method: top-N heapsort  Memory: 26kB\n         Buffers: shared hit=1336\n         ->  Seq Scan on missions  (cost=0.00..2583.00 rows=940 width=26) (actual time=11.460..11.674 rows=1000 loops=1)\n               Filter: (status = ANY ('{planned,approved}'::text[]))\n               Rows Removed by Filter: 99000\n               Buffers: shared hit=1333\n Planning:\n   Buffers: shared hit=255\n Planning Time: 0.509 ms\n Execution Time: 11.912 ms\n(14 rows)\n\n",
+  "times": [
+   10.153,
+   10.87,
+   10.538,
+   10.127,
+   11.633,
+   11.912
+  ],
+  "median": 10.87,
+  "first": 10.153
+ },
+ "E1_idx1": {
+  "plan": "                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using idx_missions_planned_start on missions  (cost=0.29..21.07 rows=389 width=19) (actual time=0.021..0.093 rows=400 loops=1)\n   Index Cond: ((planned_start >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (planned_start < '2025-06-02 00:00:00+00'::timestamp with time zone))\n   Buffers: shared hit=8\n Planning:\n   Buffers: shared hit=179\n Planning Time: 0.525 ms\n Execution Time: 0.136 ms\n(7 rows)\n\n",
+  "times": [
+   0.119,
+   0.096,
+   0.095,
+   0.127,
+   0.094,
+   0.136
+  ],
+  "median": 0.096,
+  "first": 0.119
+ },
+ "E3_idx1": {
+  "plan": "                                                                     QUERY PLAN                                                                      \n-----------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.29..64.83 rows=20 width=26) (actual time=12.234..12.240 rows=20 loops=1)\n   Buffers: shared hit=1405\n   ->  Index Scan using idx_missions_planned_start on missions  (cost=0.29..3430.29 rows=1063 width=26) (actual time=12.233..12.237 rows=20 loops=1)\n         Filter: (status = ANY ('{planned,approved}'::text[]))\n         Rows Removed by Filter: 99000\n         Buffers: shared hit=1405\n Planning:\n   Buffers: shared hit=272\n Planning Time: 0.470 ms\n Execution Time: 12.281 ms\n(10 rows)\n\n",
+  "times": [
+   19.986,
+   20.073,
+   11.962,
+   12.765,
+   12.205,
+   12.281
+  ],
+  "median": 12.281,
+  "first": 19.986
+ },
+ "E2_idx2": {
+  "plan": "                                                                    QUERY PLAN                                                                     \n---------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.42..34.48 rows=10 width=26) (actual time=0.011..0.023 rows=10 loops=1)\n   Buffers: shared hit=13\n   ->  Index Scan using idx_missions_operator_start on missions  (cost=0.42..1693.10 rows=497 width=26) (actual time=0.011..0.022 rows=10 loops=1)\n         Index Cond: (operator_id = 77)\n         Buffers: shared hit=13\n Planning:\n   Buffers: shared hit=231\n Planning Time: 0.330 ms\n Execution Time: 0.035 ms\n(9 rows)\n\n",
+  "times": [
+   0.053,
+   0.037,
+   0.036,
+   0.037,
+   0.038,
+   0.035
+  ],
+  "median": 0.037,
+  "first": 0.053
+ },
+ "E3_idx3": {
+  "plan": "                                                                  QUERY PLAN                                                                  \n----------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.15..0.94 rows=20 width=26) (actual time=0.011..0.015 rows=20 loops=1)\n   Buffers: shared hit=2\n   ->  Index Scan using idx_missions_open_start on missions  (cost=0.15..40.45 rows=1020 width=26) (actual time=0.011..0.013 rows=20 loops=1)\n         Buffers: shared hit=2\n Planning:\n   Buffers: shared hit=299\n Planning Time: 0.485 ms\n Execution Time: 0.027 ms\n(8 rows)\n\n",
+  "times": [
+   0.038,
+   0.04,
+   0.026,
+   0.027,
+   0.027,
+   0.027
+  ],
+  "median": 0.027,
+  "first": 0.038
+ },
+ "sizes": "ex_mission_operator_overlap 7896 kB\nex_mission_uav_overlap 7880 kB\nidx_missions_open_start 16 kB\nidx_missions_operator_start 3104 kB\nidx_missions_planned_start 688 kB\nidx_missions_route 656 kB\nidx_missions_type 688 kB\nmissions_mission_code_key 3104 kB\nmissions_pkey 2208 kB\n",
+ "table": "10 MB\n"
+}

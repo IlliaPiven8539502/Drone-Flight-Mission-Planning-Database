@@ -1,0 +1,223 @@
+Null display is "∅".
+BEGIN
+SET
+CREATE TABLE
+GRANT
+CREATE FUNCTION
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ code |                                       descr                                       | expected | actual | verdict 
+------+-----------------------------------------------------------------------------------+----------+--------+---------
+ T01  | Коректне планування розвідувального завдання (fn_plan_mission)                    | 00000    | 00000  | PASS
+ T02  | Повторний серійний номер БпЛА                                                     | 23505    | 23505  | PASS
+ T03  | Перетин завдань одного БпЛА (інший оператор)                                      | 23P01    | 23P01  | PASS
+ T04  | Перетин завдань одного оператора (інший БпЛА)                                     | 23P01    | 23P01  | PASS
+ T05  | Видалення БпЛА, що має завдання                                                   | 23503    | 23503  | PASS
+ T06  | Кінець завдання раніше за початок                                                 | 23514    | 23514  | PASS
+ T07  | Планування на БпЛА-перехоплювач у стані maintenance                               | UA002    | UA002  | PASS
+ T08  | Оператор із простроченою на дату ліцензією                                        | UA001    | UA001  | PASS
+ T09  | Маршрут у забороненій зоні                                                        | UA003    | UA003  | PASS
+ T10  | Висота маршруту перевищує ліміт моделі FPV                                        | UA003    | UA003  | PASS
+ T11  | Затвердження перехоплення без виданого дозволу                                    | UA004    | UA004  | PASS
+ T12  | Недопустимий перехід planned → completed                                          | UA005    | UA005  | PASS
+ T13  | Зміна завершеного завдання                                                        | UA005    | UA005  | PASS
+ T14  | Результат для завдання не в стані in_progress                                     | UA006    | UA006  | PASS
+ T15  | Видалення з журналу змін стану                                                    | UA007    | UA007  | PASS
+ T16  | Аналітик: INSERT у missions                                                       | 42501    | 42501  | PASS
+ T17  | Аналітик: SELECT з таблиці operators                                              | 42501    | 42501  | PASS
+ T18  | Аналітик: SELECT з v_uav_utilization                                              | 00000    | 00000  | PASS
+ T19  | Пілот: прямий INSERT у mission_results                                            | 42501    | 42501  | PASS
+ T20  | Планувальник: DELETE з missions                                                   | 42501    | 42501  | PASS
+ T21  | Планувальник: виклик fn_plan_mission (скидальний БпЛА)                            | 00000    | 00000  | PASS
+ T22  | Пілот: proc_start_mission для planned-завдання                                    | UA005    | UA005  | PASS
+ T23  | Клас БпЛА не допускається до типу завдання (ретрансляція на розвідувальному БпЛА) | UA008    | UA008  | PASS
+(23 rows)
+
+ code |                                     message                                      
+------+----------------------------------------------------------------------------------
+ T02  | duplicate key value violates unique constraint "uavs_serial_number_key"
+ T03  | conflicting key value violates exclusion constraint "ex_mission_uav_overlap"
+ T04  | conflicting key value violates exclusion constraint "ex_mission_operator_overlap
+ T05  | update or delete on table "uavs" violates foreign key constraint "missions_uav_i
+ T06  | new row for relation "missions" violates check constraint "ck_mission_period"
+ T07  | БпЛА ICP-06 у стані maintenance, планування неможливе
+ T08  | Ліцензія оператора Шевченко Андрій Сергійович недійсна на дату завдання (діє до 
+ T09  | Маршрут Заборонена зона — тест проходить у забороненій зоні NOFLY-1
+ T10  | Висота маршруту 600 м перевищує ліміт зони (1000) або моделі (500)
+ T11  | Для завдання M-0000030 відсутній чинний виданий дозвіл
+ T12  | Недопустимий перехід стану: planned -> completed
+ T13  | Завдання у кінцевому стані completed змінювати заборонено
+ T14  | Результат можна внести лише для завдання у стані in_progress (завдання 30)
+ T15  | Журнал змін стану не можна змінювати, видаляти чи очищати
+ T16  | permission denied for table missions
+ T17  | permission denied for table operators
+ T19  | permission denied for table mission_results
+ T20  | permission denied for table missions
+ T22  | Недопустимий перехід стану: planned -> in_progress
+ T23  | Клас БпЛА REC-02 не допускається до цього типу завдання
+(20 rows)
+
+--- T24 Запит на дозвіл створено автоматично для скидального завдання
+  status   |       valid_from       |        valid_to        
+-----------+------------------------+------------------------
+ requested | 2026-12-15 07:00:00+00 | 2026-12-15 11:00:00+00
+(1 row)
+
+--- T25 Відкат: зміна статусу та запис аудиту скасовуються разом
+SAVEPOINT
+ log_before 
+------------
+          1
+(1 row)
+
+UPDATE 1
+ log_in_tx | status_in_tx 
+-----------+--------------
+         2 | cancelled
+(1 row)
+
+ROLLBACK
+ log_after 
+-----------
+         1
+(1 row)
+
+ status_after 
+--------------
+ planned
+(1 row)
+
+--- T26 Тригер напрацювання: завершення завдання збільшує total_flight_hours БпЛА
+ call_sign | hours_before 
+-----------+--------------
+ STR-01    |       216.00
+(1 row)
+
+psql:/home/claude/kr/sql/07_tests.sql:93: NOTICE:  Завдання 26 розпочато (змінено рядків: 1)
+CALL
+psql:/home/claude/kr/sql/07_tests.sql:94: NOTICE:  Завдання 26 завершено зі статусом completed
+CALL
+ call_sign | hours_after 
+-----------+-------------
+ STR-01    |      217.50
+(1 row)
+
+  status   
+-----------
+ completed
+(1 row)
+
+ROLLBACK
